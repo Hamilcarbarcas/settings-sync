@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+### Changed
+- Requires Foundry VTT 14. PF1's first-launch marker is left out of the comparison.
+- **Snapshots from another major version are opt-in.** When the other world ran a different major version of Foundry or of the game system, every setting row is flagged and both select-all buttons skip it; module rows are unaffected. A warning above the list says so.
+
 ### Added
 - **Compare this world against another and pull across the differences.** A **Compare Worlds** button in Configure Settings opens a single window listing every way this world and another disagree — which modules are enabled, and every core, system and module setting — with a checkbox on each difference and one button to apply the ticked ones.
   - **Worlds offer themselves up automatically.** A world cannot read another world's database — Foundry's file server refuses to serve LevelDB files at all — so each world instead publishes a small JSON snapshot of itself into the module's persistent storage on load. The practical effect is that any world you have launched with this module enabled simply appears in the target list, with no export step to remember. Automatic publishing can be turned off, and throttled (default: at most once an hour).

@@ -153,9 +153,10 @@ function referencesDocuments(value, ids) {
  * Why applying this row needs a deliberate tick, or null. §5.2.
  * @returns {string|null}  An i18n key.
  */
-function cautionReasonFor(key, here, there, documentIds) {
+function cautionReasonFor(key, here, there, documentIds, majorMismatch) {
   const curated = CAUTION_KEYS[key];
   if ( curated ) return `SETTINGS_SYNC.Caution.${curated}`;
+  if ( majorMismatch ) return "SETTINGS_SYNC.Caution.majorVersion";
   if ( !documentIds?.size ) return null;
   for ( const side of [here, there] ) {
     if ( (side !== ABSENT) && referencesDocuments(side.value, documentIds) ) {
@@ -178,7 +179,7 @@ function stateOf(here, there) {
 /*  Rows                                        */
 /* -------------------------------------------- */
 
-function buildSettingRow({ local, remote, bucket, scope, key, category, group, documentIds }) {
+function buildSettingRow({ local, remote, bucket, scope, key, category, group, documentIds, majorMismatch }) {
   const here = effective(local, bucket, key);
   const there = effective(remote, bucket, key);
   const state = stateOf(here, there);
@@ -187,7 +188,7 @@ function buildSettingRow({ local, remote, bucket, scope, key, category, group, d
   const blockedReason = blockedReasonFor(key);
   const cautionReason = ((state === ROW_STATE.same) || blockedReason)
     ? null
-    : cautionReasonFor(key, here, there, documentIds);
+    : cautionReasonFor(key, here, there, documentIds, majorMismatch);
 
   // If the target simply never touched this setting, and our registered default agrees
   // with the one it fell back to, then "matching the target" means deleting our document
@@ -305,6 +306,10 @@ function buildModuleRows(local, remote) {
  */
 export function buildDiff(local, remote, { documentIds = worldDocumentIds() } = {}) {
   const systemMismatch = local.world.system !== remote.world.system;
+  // A setting may mean something else across a major version: select-all skips every setting row. §5.2
+  const major = (v) => String(v ?? "").split(".")[0];
+  const majorMismatch = (major(local.world.coreVersion) !== major(remote.world.coreVersion))
+    || (!systemMismatch && (major(local.world.systemVersion) !== major(remote.world.systemVersion)));
   const seen = new Set();
   const groups = new Map();   // category|group -> category object
 
@@ -342,7 +347,7 @@ export function buildDiff(local, remote, { documentIds = worldDocumentIds() } = 
         { note: mod ? null : game.i18n.localize("SETTINGS_SYNC.Module.NotInstalled") });
     }
 
-    const row = buildSettingRow({
+    const row = buildSettingRow({ majorMismatch,
       local, remote, bucket: "settings", scope: "world", key,
       category: cat.id, group: cat.key, documentIds
     });
@@ -360,7 +365,7 @@ export function buildDiff(local, remote, { documentIds = worldDocumentIds() } = 
   for ( const key of keysForScope(local, remote, "userSettings", "user", seen) ) {
     category(CATEGORY.user, null, game.i18n.localize("SETTINGS_SYNC.Category.User"),
       { note: game.i18n.localize("SETTINGS_SYNC.Note.UserScope") })
-      .rows.push(buildSettingRow({
+      .rows.push(buildSettingRow({ majorMismatch,
         local, remote, bucket: "userSettings", scope: "user", key, category: CATEGORY.user, group: null,
         documentIds
       }));
@@ -370,7 +375,7 @@ export function buildDiff(local, remote, { documentIds = worldDocumentIds() } = 
   for ( const key of keysForScope(local, remote, "clientSettings", "client", seen) ) {
     category(CATEGORY.client, null, game.i18n.localize("SETTINGS_SYNC.Category.Client"),
       { warning: game.i18n.localize("SETTINGS_SYNC.Note.ClientScope") })
-      .rows.push(buildSettingRow({
+      .rows.push(buildSettingRow({ majorMismatch,
         local, remote, bucket: "clientSettings", scope: "client", key, category: CATEGORY.client, group: null,
         documentIds
       }));
@@ -393,6 +398,7 @@ export function buildDiff(local, remote, { documentIds = worldDocumentIds() } = 
     systemMismatch,
     systemVersionMismatch: !systemMismatch && (local.world.systemVersion !== remote.world.systemVersion),
     coreVersionMismatch: local.world.coreVersion !== remote.world.coreVersion,
+    majorMismatch,
     categories,
     get rows() { return categories.flatMap(c => c.rows); }
   };

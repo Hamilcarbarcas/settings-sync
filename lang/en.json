@@ -57,6 +57,7 @@
   "SETTINGS_SYNC.Warning.SystemMismatch": "These worlds run different systems ({here} here, {there} there). System settings cannot be applied.",
   "SETTINGS_SYNC.Warning.SystemVersion": "System versions differ: {here} here, {there} there. A setting's meaning may have changed between them.",
   "SETTINGS_SYNC.Warning.CoreVersion": "Foundry versions differ: {here} here, {there} there.",
+  "SETTINGS_SYNC.Warning.MajorVersion": "A major version differs, so the select-all buttons skip every setting. Tick the ones you want one at a time.",
 
   "SETTINGS_SYNC.Module.NotInstalled": "Not installed here — enable it in Add-on Modules first.",
   "SETTINGS_SYNC.Module.VersionDiffers": "Different version there.",
@@ -75,6 +76,7 @@
   "SETTINGS_SYNC.Blocked.systemMismatch": "The two worlds run different systems.",
   "SETTINGS_SYNC.Blocked.worldState": "Campaign data for this world, not a preference.",
 
+  "SETTINGS_SYNC.Caution.majorVersion": "Saved under another major version of Foundry or the system. Its meaning may have changed.",
   "SETTINGS_SYNC.Caution.documentIds": "References documents by id. Applying replaces the whole value, dropping entries only this world has.",
   "SETTINGS_SYNC.Caution.currentDate": "Includes the calendar's current date. Applying moves this world's date too.",
 

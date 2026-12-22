@@ -210,6 +210,7 @@ export default class SettingsSyncApp extends HandlebarsApplicationMixin(Applicat
       out.push(game.i18n.format("SETTINGS_SYNC.Warning.CoreVersion",
         { here: diff.local.world.coreVersion, there: diff.remote.world.coreVersion }));
     }
+    if ( diff.majorMismatch ) out.push(game.i18n.localize("SETTINGS_SYNC.Warning.MajorVersion"));
     return out;
   }
 

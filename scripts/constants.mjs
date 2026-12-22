@@ -84,6 +84,7 @@ export const CAUTION_KEYS = {
 export const NOISE_PATTERNS = [
   /^core\.tourProgress$/,
   /^core\.nue\./,
+  /^pf1\.firstLaunch$/,
   /version$/i
 ];
 
