@@ -90,7 +90,9 @@ A row is flagged when:
 - either world's value references a document in this world, by id or UUID (detected
   automatically); or
 - it's on the curated list, which covers id lists whose ids exist only in the other world,
-  and Simple Calendar's calendar configuration, which carries the current date inside it.
+  and Simple Calendar's calendar configuration, which carries the current date inside it; or
+- the snapshot was taken under another major version of Foundry or of the game system. A setting
+  can change meaning between major versions, so every setting row is flagged; module rows are not.
 
 All of these lists live as commented constants at the top of `scripts/constants.mjs`, so
 adding a key is a one-line edit.
